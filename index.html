@@ -28,17 +28,19 @@ input,select{background:var(--in);border:1px solid var(--bd);border-radius:10px;
 .sh{display:grid;grid-template-columns:70px repeat(4,1fr);gap:5px;align-items:center;margin:4px 0}
 textarea{width:100%;height:90px;background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px}
 .dx{width:100%;margin-top:8px;border:1px dashed var(--er);background:none;color:var(--er);border-radius:10px;padding:7px;font:inherit;cursor:pointer}
+.bp{width:100%;margin-top:14px;border:0;border-radius:18px;padding:20px 10px;font:inherit;font-size:20px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 8px 20px rgba(79,70,229,.35);cursor:pointer}.bp:active{transform:scale(.98)}.bp small{display:block;font-size:13px;font-weight:500;opacity:.9}
+#cs{font-size:12px;font-weight:400;opacity:.9;margin-left:8px}
 .nv{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--cd);border-top:1px solid var(--bd)}
 .nv button{flex:1;background:none;font-size:12px;color:var(--mu);padding:6px 2px}.nv button b{display:block;font-size:20px}.nv .on{color:var(--ac)}
 </style></head><body>
-<header><h1>⏱️ Cartão Ponto</h1><small id="sub"></small></header>
+<header><h1>⏱️ Cartão Ponto<span id="cs"></span></h1><small id="sub"></small></header>
 <main>
-<section id="v0"><div class="card"><div class="big" id="clk"></div><div class="c" id="dtx"></div><div class="btns" id="pb"></div><div class="ch" id="hs"></div></div>
-<div class="card"><div class="c">Pagamento do dia 30 (estimativa, sem o adiantamento)</div><div class="liq" id="hl"></div><div class="c" id="hp"></div></div></section>
+<section id="v0"><div class="card"><div class="big" id="clk"></div><div class="c" id="dtx"></div><button class="bp" id="bp"></button><div class="c" id="pt" style="margin-top:8px"></div><div class="btns" id="pb"></div><div class="ch" id="hs"></div></div>
+<div class="card"><div class="c">Pagamento do dia 30 (estimativa, sem o adiantamento)</div><div class="liq" id="hl"></div><div class="c" id="hp"></div></div><div class="card" id="cl"></div></section>
 <section id="v1"><div class="mn"><button data-n="-1">‹</button><b id="pm"></b><button data-n="1">›</button></div><div id="dl"></div></section>
-<section id="v2"><div class="mn"><button data-r="-1">‹</button><b id="rm"></b><button data-r="1">›</button></div><div class="card" id="rs"></div></section>
+<section id="v2"><div class="mn"><button data-r="-1">‹</button><b id="rm"></b><button data-r="1">›</button></div><div class="card" id="rs"></div><div class="card" id="aj"></div></section>
 <section id="v3"><div class="card"><div class="f" id="cf"></div></div><div class="card"><b>Escala semanal</b><div class="sh c"><span></span><span>Entrada</span><span>Saída</span><span>Volta</span><span>Fim</span></div><div id="sc"></div></div>
-<div class="card"><b>Backup</b><p class="c">Os dados ficam neste aparelho. Copie o texto para guardar ou cole outro para restaurar.</p><textarea id="bk"></textarea><div class="btns"><button class="bt" id="ex">Exportar</button><button class="bt" id="im">Importar</button></div></div></section>
+<div class="card"><b>Conta e sincronização</b><p class="c" id="ac"></p><div id="lg"></div></div><div class="card"><b>Versões salvas na nuvem</b><p class="c">A nuvem guarda cópias automáticas (até 30). Use para recuperar dados apagados por engano.</p><div id="hv"></div></div><div class="card"><b>Backup</b><p class="c">Os dados ficam neste aparelho. Copie o texto para guardar ou cole outro para restaurar.</p><textarea id="bk"></textarea><div class="btns"><button class="bt" id="ex">Exportar</button><button class="bt" id="im">Importar</button></div></div></section>
 </main>
 <nav class="nv"><button data-v="0" class="on"><b>🏠</b>Hoje</button><button data-v="1"><b>📅</b>Ponto</button><button data-v="2"><b>💰</b>Resumo</button><button data-v="3"><b>⚙️</b>Config</button></nav>
 <script>
@@ -48,10 +50,27 @@ const R=x=>Math.round(x*100)/100,B=x=>x.toLocaleString('pt-BR',{style:'currency'
 const dt=s=>{const[a,b,c]=s.split('-');return new Date(+a,b-1,+c)},td=()=>new Date(new Date().setHours(0,0,0,0));
 const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'],DW=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const M=['19:00','23:00','00:10','05:00'],E=['','','',''];
-const DEF={base:0,div:220,dep:0,tol:0,jant:0,l1:20,l2:60,p1:.5,p2:.5,p3:.5,p100:1,nin:'22:00',nfim:'05:00',nad:.2,nred:false,dsrhe:true,dsran:true,metodo:'h',hfrom:'',hpast:false,adon:false,adp:40,addia:15,extra:'',adm:'',sched:[E,E,E,E,E,E,E]};
+const DEF={base:0,div:220,dep:0,tol:0,jant:0,l1:20,l2:60,p1:.5,p2:.5,p3:.5,p100:1,nin:'22:00',nfim:'05:00',nad:.2,nred:true,dsrhe:true,dsran:true,metodo:'h',hfrom:'',hpast:false,adon:false,adp:40,addia:15,taxa:0,ddev:false,adj:{},extra:'',adm:'',sched:[E,E,E,E,E,E,E]};
 let S;try{S=JSON.parse(localStorage.getItem('cp1'))}catch(e){}
 if(!S||!S.cfg)S={cfg:DEF,days:{}};S.cfg={...DEF,...S.cfg};
 const save=()=>{try{localStorage.setItem('cp1',JSON.stringify(S))}catch(e){}};
+let TK='',tmr,busy=0;try{TK=localStorage.getItem('cpk')||''}catch(e){}
+const stat=t=>{const e=$('#cs');if(e)e.textContent=t};
+function touch(k){S.mt=S.mt||{};S.mt[k]=Date.now();save();sched()}
+function sched(){if(!TK)return;clearTimeout(tmr);tmr=setTimeout(()=>sync(),1500)}
+async function api(p,m,b){const r=await fetch('/api/'+p,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+TK},body:b?JSON.stringify(b):undefined});if(r.status==401&&TK){TK='';try{localStorage.removeItem('cpk')}catch(e){}stat('')}return{s:r.status,j:await r.json().catch(()=>({}))}}
+function merge(a,b){const A=a.mt||{},Bm=b.mt||{},o={cfg:a.cfg,days:{},mt:{},ct:a.ct||0};if((b.ct||0)>o.ct){o.cfg=b.cfg;o.ct=b.ct}
+[b,a].forEach(x=>Object.keys(x.days||{}).forEach(k=>{if(!(k in A)&&!(k in Bm))o.days[k]=x.days[k]}));
+new Set([...Object.keys(A),...Object.keys(Bm)]).forEach(k=>{const ta=A[k]||0,tb=Bm[k]||0,x=tb>ta?b:a;o.mt[k]=Math.max(ta,tb);if((x.days||{})[k])o.days[k]=x.days[k]});return o}
+async function sync(n=0){if(!TK||busy)return;busy=1;stat('⏳ sincronizando');try{const g=await api('data','GET');if(g.s!=200)throw 0;const rem=g.j.data||{cfg:S.cfg,days:{},mt:{},ct:0},bf=JSON.stringify([S.days,S.cfg]);
+S=merge(S,rem);S.cfg={...DEF,...S.cfg};save();
+if(JSON.stringify(S)!==JSON.stringify(rem)){const p=await api('data','PUT',{data:S,v:g.j.v});if(p.s==409&&n<2){busy=0;return sync(n+1)}if(p.s!=200)throw 0}
+stat('☁️ sincronizado');if(bf!==JSON.stringify([S.days,S.cfg])&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))rend()}catch(e){stat(TK?'⚠️ offline':'')}busy=0}
+function acct(){const el=$('#lg');if(!el)return;$('#ac').textContent=TK?'Conectado: seus dados sincronizam entre celular e PC.':'Entre com a senha do app para sincronizar entre aparelhos.';
+el.innerHTML=TK?'<div class="btns"><button class="bt" id="sy">Sincronizar agora</button><button class="bt" id="lo">Sair</button></div>':'<input id="pw" type="password" placeholder="Senha do app" autocomplete="current-password"><button class="bt" id="li" style="margin-top:8px;width:100%">Entrar</button>';
+if(TK){$('#sy').onclick=()=>sync();$('#lo').onclick=()=>{TK='';try{localStorage.removeItem('cpk')}catch(e){}stat('');acct()}}
+else $('#li').onclick=async()=>{const m=await entrar($('#pw').value);if(m)$('#ac').textContent=m;acct()}}
+
 const ES=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=b>>2,e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(y,Math.floor(n/31)-1,n%31+1)};
 const HC={},H=y=>HC[y]||(HC[y]=(()=>{const s=new Set([[1,1],[4,21],[5,1],[9,7],[10,12],[11,2],[11,15],[12,25]].map(([m,d])=>y+'-'+pad(m)+'-'+pad(d)));if(y>=2024)s.add(y+'-11-20');const p=ES(y);p.setDate(p.getDate()-2);s.add(key(p));return s})());
 const special=d=>{if(d.getDay()==0)return true;const k=key(d),c=S.cfg,x=(c.extra||'').split(/[\s,;]+/);return(H(d.getFullYear()).has(k)||x.includes(k))&&k>=c.hfrom&&(!c.hpast||d<=td())};
@@ -60,53 +79,74 @@ const ov=(s,lo,hi)=>s.reduce((t,[x,y])=>t+Math.max(0,Math.min(y,hi)-Math.max(x,l
 function calcDay(d){const r=S.days[key(d)];if(!r)return null;const[c,a,b,f,g,j]=r,c0=S.cfg,p=tm(c)!=null&&tm(f)!=null;if(!p&&!g)return null;
 const ss=segs(...c0.sched[(d.getDay()+6)%7]),NP=g=='Folga'||g=='Férias'||(g=='Feriado'&&!p),nx=new Date(d);nx.setDate(d.getDate()+1);
 const S0=special(d)||g=='Feriado',S1=special(nx),Pt=NP?0:sum(ss),Pn=NP?0:(S0?0:ov(ss,0,1440))+(S1?0:ov(ss,1440,2880));
-const w=p&&g!='Atestado'?segs(c,a,b,f):[],W1=ov(w,0,1440),W2=ov(w,1440,2880),Wn=g=='Atestado'?Pn:(S0?0:W1)+(S1?0:W2);
+const w=p&&g!='Atestado'?segs(c,a,b,f):[],wn=p&&g!='Atestado'?segs(c,'','',f):[],W1=ov(w,0,1440),W2=ov(w,1440,2880),Wn=g=='Atestado'?Pn:(S0?0:W1)+(S1?0:W2);
 let s=Wn-Pn;if(Math.abs(s)<=c0.tol)s=0;const h100=g=='Atestado'?0:(S0?W1:0)+(S1?W2:0),n1=tm(c0.nin),n2=tm(c0.nfim);
 return{act:p||g=='Atestado'||g=='Falta'?1:0,tot:g=='Atestado'?Pn:W1+W2,he:Math.max(s,0),dev:Math.max(-s,0),h100,cob:Math.min(h100,NP?0:Math.max(0,Pt-Pn)),
-nt:ov(w,0,n2)+ov(w,n1,1440+n2)+ov(w,1440+n1,2880+n2),jq:j?1:0,s0:S0}}
+nt:ov(wn,0,n2)+ov(wn,n1,1440+n2)+ov(wn,1440+n1,2880+n2),jq:j?1:0,s0:S0}}
 const INSS=[[1621,.075],[2902.84,.09],[4354.27,.12],[8475.55,.14]];
 const inss=b=>{b=Math.min(b,8475.55);let t=0,p=0;for(const[l,a]of INSS){if(b>p)t+=(Math.min(b,l)-p)*a;p=l}return R(t)};
 function irrf(g,b){const T=[[2428.8,0,0],[2826.65,.075,182.16],[3751.05,.15,394.16],[4664.68,.225,675.49],[1e9,.275,908.73]],[,a,d]=T.find(t=>b<=t[0]),i=R(Math.max(0,b*a-d)),r=g<=5000?Math.min(i,312.89):g<=7350?Math.max(0,978.62-.133145*g):0;return R(Math.max(0,i-r))}
 const adm=()=>{const c=S.cfg;if(c.adm)return dt(c.adm);const k=Object.keys(S.days).filter(k=>{const r=S.days[k];return r[0]&&r[3]||r[4]=='Atestado'||r[4]=='Falta'}).sort();return k.length?dt(k[0]):null};
 function per(y,m){const c=S.cfg,ini=new Date(y,m-2,21),fim=new Date(y,m-1,20),A=adm(),o={he:0,h100:0,dev:0,cob:0,nt:0,jq:0,tot:0,act:0,ds:0,nd:0,num:0,den:0};
 for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1)){const r=S.days[key(d)],x=calcDay(d),pf=sum(segs(...c.sched[(d.getDay()+6)%7]));o.nd++;if(special(d)||(r&&r[4]=='Feriado'))o.ds++;o.den+=pf;if(A&&d>=A)o.num+=pf;if(x)for(const k of['act','tot','he','h100','dev','cob','nt','jq'])o[k]+=x[k]}
-const h=k=>o[k]/60,vh=c.base/c.div,hen=h('he'),h1=Math.min(hen,c.l1),h2=Math.max(0,Math.min(hen,c.l2)-c.l1),h3=Math.max(0,hen-c.l2),on=o.act>0;
-let pr=1;if(on&&A&&A>=ini&&A<=fim)pr=A-ini==0?1:Math.min(1,c.metodo=='d'?((fim-A)/864e5+1)/30:o.num/(o.den||1));
-const df=on?R(h('dev')*vh):0,sal=on?Math.max(0,R(c.base*pr)-df):0,vhe=on?R(vh*(h1*(1+c.p1)+h2*(1+c.p2)+h3*(1+c.p3)+h('h100')*(1+c.p100)-h('cob'))):0,an=on?R(h('nt')*vh*c.nad*(c.nred?60/52.5:1)):0,
-du=o.nd-o.ds,dh=on&&c.dsrhe&&du>0?R(vhe/du*o.ds):0,da=on&&c.dsran&&du>0?R(an/du*o.ds):0,br=R(sal+vhe+an+dh+da),ins=on?inss(br):0,
-ir=on?irrf(br,Math.max(0,br-Math.max(ins+c.dep*189.59,607.2))):0,jd=R(o.jq*c.jant),ad=on&&c.adon&&A&&A<=new Date(y,m-1,c.addia)?R(c.base*c.adp/100):0;
-return{on,o,pr,sal,df,vhe,an,dh,da,br,ins,ir,jd,ad,h1,h2,h3,liq:on?R(br-ins-ir-jd):0,ini,fim}}
+const ak=y+'-'+pad(m),aj=(c.adj||{})[ak]||{};if(aj.he)o.he=tm(aj.he);if(aj.h100){o.h100=tm(aj.h100);o.cob=Math.min(o.cob,o.h100)}
+const dm=new Date(y,m,0).getDate(),xs=(c.extra||'').split(/[\s,;]+/);let dsn=0;for(let i=1;i<=dm;i++){const t=new Date(y,m-1,i),k=key(t);if(t.getDay()==0)dsn++;if(H(y).has(k)||xs.includes(k))dsn++}
+const h=k=>o[k]/60,vh=c.base/c.div,hen=h('he'),h1=Math.min(hen,c.l1),h2=Math.max(0,Math.min(hen,c.l2)-c.l1),h3=Math.max(0,hen-c.l2);
+const me=new Date(y,m,0),ms=new Date(y,m-1,1),dd=A&&A<=me?(A>=ms?Math.max(0,30-A.getDate()+1):30):0,on=dd>0,pr=dd/30;
+const df=on&&c.ddev?R(h('dev')*vh):0,sal=on?Math.max(0,R(dd>=30?c.base:Math.floor(c.base/30*100)/100*dd)-df):0;
+const f=x=>on?R(x):0,vhe=f(vh*(h1*(1+c.p1)+h2*(1+c.p2)+h3*(1+c.p3)+h('h100')*(1+c.p100)-h('cob'))),an=f(h('nt')*vh*c.nad*(c.nred?60/52.5:1)),
+du=dm-dsn,dh=on&&c.dsrhe&&du>0?R(Math.floor(vhe/du*100)/100*dsn):0,da=on&&c.dsran&&du>0?R(Math.floor(an/du*100)/100*dsn):0,br=R(sal+vhe+an+dh+da),ins=on?inss(br):0,
+ir=on?irrf(br,Math.max(0,br-Math.max(ins+c.dep*189.59,607.2))):0,jd=R(o.jq*c.jant),tx=on?R(c.taxa||0):0,ad=on&&c.adon&&A<=new Date(y,m-1,c.addia)?R(c.base*c.adp/100):0;
+return{on,o,pr,sal,df,vhe,an,dh,da,br,ins,ir,jd,tx,ad,dsn,du,h1,h2,h3,liq:on?R(br-ins-ir-jd-tx):0,ini,fim}}
 const info=x=>x?[['','⏱ '+hm(x.tot)],x.he&&['ok','+HE '+hm(x.he)],x.h100&&['ok','100% '+hm(x.h100)],x.dev&&['er','−'+hm(x.dev)],x.nt&&['wa','🌙 '+hm(x.nt)]].filter(Boolean).map(([c,t])=>`<span class="${c}">${t}</span>`).join(''):'';
 let pY,pM,rY,rM;const t0=td();pY=t0.getFullYear();pM=t0.getMonth();{const n=new Date(t0.getFullYear(),t0.getMonth()+(t0.getDate()>20?1:0),1);rY=n.getFullYear();rM=n.getMonth()+1}
 function shiftDay(){const t=td(),y=new Date(t);y.setDate(t.getDate()-1);const r=S.days[key(y)];if(r&&r[0]&&!r[3]&&Date.now()-(y.getTime()+tm(r[0])*6e4)<20*36e5)return y;return t}
-function hoje(){const n=new Date(),d=shiftDay(),r=S.days[key(d)]||['','','','','',0],nx=r.findIndex((v,i)=>i<4&&!v);$('#clk').textContent=pad(n.getHours())+':'+pad(n.getMinutes());
-$('#dtx').textContent=DW[n.getDay()]+', '+n.getDate()+' de '+MES[n.getMonth()]+(key(d)!=key(td())?' · turno de '+DW[d.getDay()]+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1):'');
-$('#pb').innerHTML=['Entrada','Saída p/ janta','Volta da janta','Saída'].map((l,i)=>`<button data-p="${i}" class="${i==nx?'nx':''}">${l}<br><small>${r[i]||'—'}</small></button>`).join('');
-$$('[data-p]').forEach(b=>b.onclick=()=>{const k=key(shiftDay()),q=S.days[k]||(S.days[k]=['','','','','',0]),t=new Date();q[+b.dataset.p]=pad(t.getHours())+':'+pad(t.getMinutes());save();rend()});
-$('#hs').innerHTML=info(calcDay(d));const p=per(rY,rM);$('#hl').textContent=B(p.liq-p.ad);$('#hp').textContent=(p.ad?'Adiantamento do dia '+S.cfg.addia+': '+B(p.ad)+' · ':'')+'Período '+pad(p.ini.getDate())+'/'+pad(p.ini.getMonth()+1)+' a 20/'+pad(p.fim.getMonth()+1)+' · pago 30/'+pad(rM)}
+const LB=['Entrada','Saída p/ janta','Volta da janta','Saída'];let LP=null,DBS=null;
+function nextSlot(d,r){const sc=S.cfg.sched[(d.getDay()+6)%7],nb=!sc[1];for(let i=0;i<4;i++){if(nb&&(i==1||i==2))continue;if(!r[i])return i}return -1}
+function punch(i){const d=shiftDay(),k=key(d),q=S.days[k]||(S.days[k]=['','','','','',0]),t=new Date();LP={k,i,prev:q[i],t:Date.now()};q[i]=pad(t.getHours())+':'+pad(t.getMinutes());touch(k);rend()}
+async function entrar(pw){try{const r=await api('login','POST',{password:pw});if(r.s==200&&r.j.token){TK=r.j.token;try{localStorage.setItem('cpk',TK)}catch(e){}stat('☁️');await sync();return''}return r.j.error||'Falha ao entrar.'}catch(e){return'Servidor indisponível.'}}
+async function dbstat(){try{const r=await fetch('/api/status');DBS=r.ok?await r.json():{ok:false}}catch(e){DBS={ok:false}}nuvem()}
+function nuvem(){const el=$('#cl');if(!el)return;const sig=(TK?1:0)+'|'+(DBS?DBS.ok:'n');if(el.dataset.s===sig)return;el.dataset.s=sig;
+if(TK){el.innerHTML='<div class="row"><span>☁️ Banco de dados<small>Salvo e sincronizado automaticamente</small></span><b class="ok">Conectado</b></div>';return}
+const ok=DBS&&DBS.ok;el.innerHTML='<b>☁️ Banco de dados</b><p class="c">'+(DBS==null?'Verificando…':ok?'Entre para salvar seus registros na nuvem e recuperá-los em qualquer aparelho.':'Indisponível nesta versão. Publique o projeto no Vercel e conecte o banco (veja o README). Seus dados continuam salvos neste aparelho.')+'</p>'+(ok?'<input id="pw2" type="password" placeholder="Senha do app" autocomplete="current-password"><button class="bt" id="li2" style="margin-top:8px;width:100%">Entrar</button><p class="c" id="m2"></p>':'');
+if(ok)$('#li2').onclick=async()=>{const m=await entrar($('#pw2').value);if(m)$('#m2').textContent=m;el.dataset.s='';nuvem();rend()}}
+function hoje(){const n=new Date(),d=shiftDay(),r=S.days[key(d)]||['','','','','',0],nx=nextSlot(d,r),hh=pad(n.getHours())+':'+pad(n.getMinutes());if(LP&&Date.now()-LP.t>12e4)LP=null;
+$('#clk').textContent=hh;$('#dtx').textContent=DW[n.getDay()]+', '+n.getDate()+' de '+MES[n.getMonth()]+(key(d)!=key(td())?' · turno de '+DW[d.getDay()]+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1):'');
+$('#bp').innerHTML=nx<0?'✅ Turno completo<small>Use os botões abaixo para ajustar</small>':'⏱️ Registrar '+LB[nx]+'<small>agora, às '+hh+'</small>';$('#bp').onclick=()=>{if(nx>=0)punch(nx)};
+$('#pt').innerHTML=LP?`Registrado: ${LB[LP.i]} às <b>${(S.days[LP.k]||[])[LP.i]}</b> <button class="bt" id="un" style="padding:4px 10px;margin-left:6px">Desfazer</button>`:'';
+if(LP)$('#un').onclick=()=>{const q=S.days[LP.k];if(q){q[LP.i]=LP.prev;if(q.every(v=>!v))delete S.days[LP.k]}touch(LP.k);LP=null;rend()};
+$('#pb').innerHTML=LB.map((l,i)=>`<button data-p="${i}" class="${i==nx?'nx':''}">${l}<br><small>${r[i]||'—'}</small></button>`).join('');
+$$('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;if(r[i]&&b.dataset.s!='1'){b.dataset.s='1';b.querySelector('small').textContent='Substituir? toque de novo';return}punch(i)});
+$('#hs').innerHTML=info(calcDay(d));const p=per(rY,rM);$('#hl').textContent=B(p.liq-p.ad);$('#hp').textContent=(p.ad?'Adiantamento do dia '+S.cfg.addia+': '+B(p.ad)+' · ':'')+'Período '+pad(p.ini.getDate())+'/'+pad(p.ini.getMonth()+1)+' a 20/'+pad(p.fim.getMonth()+1)+' · pago 30/'+pad(rM);nuvem()}
+function hist(){const el=$('#hv');if(!el)return;if(!TK){el.innerHTML='<p class="c">Entre na conta para ver as versões.</p>';return}
+el.innerHTML='<button class="bt" id="hb" style="width:100%">Ver versões</button>';$('#hb').onclick=async()=>{const r=await api('hist','GET');if(r.s!=200||!Array.isArray(r.j)){el.innerHTML='<p class="c">Não foi possível carregar.</p>';return}
+el.innerHTML=r.j.length?r.j.map(x=>`<div class="row"><span>${new Date(x.t).toLocaleString('pt-BR')}<small>${x.n} dias lançados</small></span><button class="bt" data-h="${x.i}">Restaurar</button></div>`).join(''):'<p class="c">Ainda não há versões (a primeira é criada ao sincronizar).</p>';
+$$('[data-h]').forEach(b=>b.onclick=async()=>{if(b.dataset.s!='1'){b.dataset.s='1';b.textContent='Confirmar?';return}const g=await api('hist?i='+b.dataset.h,'GET');if(g.s!=200||!g.j.d)return;const old=Object.keys(S.days),n=Date.now();S=g.j.d;S.cfg={...DEF,...S.cfg};S.mt={};Object.keys(S.days).forEach(k=>S.mt[k]=n);old.forEach(k=>{if(!S.days[k])S.mt[k]=n});S.ct=n;save();sched();b.textContent='Restaurado ✓'})}}
 function ponto(){const first=new Date(pY,pM,1),n=new Date(pY,pM+1,0).getDate();$('#pm').textContent=MES[pM]+' '+pY;let h='';
 for(let i=1;i<=n;i++){const d=new Date(pY,pM,i),k=key(d),r=S.days[k]||['','','','','',0],sp=special(d);
 h+=`<div class="card day${sp?' sp':''}" data-k="${k}"><div class="dh"><span>${DW[d.getDay()]} ${pad(i)}/${pad(pM+1)}</span><span class="c">${d.getDay()==0?'Domingo':sp?'Feriado':''}</span></div><div class="g">${['Entrada','Saída','Volta','Fim'].map((l,j)=>`<div><label>${l}</label><input type="time" data-j="${j}" value="${r[j]}"></div>`).join('')}</div>
 <div class="r2"><select data-j="4"><option value="">Dia normal</option>${['Falta','Folga','Feriado','Atestado','Férias'].map(o=>`<option${r[4]==o?' selected':''}>${o}</option>`).join('')}</select><label><input type="checkbox" data-j="5"${r[5]?' checked':''}>Jantar</label></div><div class="ch">${info(calcDay(d))}</div><button class="dx" data-x="${k}">🗑 Excluir lançamento</button></div>`}
-$('#dl').innerHTML=h;$$('#dl [data-j]').forEach(el=>el.onchange=()=>{const c=el.closest('.day'),k=c.dataset.k,j=+el.dataset.j,r=S.days[k]||(S.days[k]=['','','','','',0]);r[j]=j==5?(el.checked?1:0):el.value;if(r.every(v=>!v))delete S.days[k];save();c.querySelector('.ch').innerHTML=info(calcDay(dt(k)))});$$('#dl .dx').forEach(b=>b.onclick=()=>{if(b.dataset.s!='1'){b.dataset.s='1';b.textContent='Toque de novo para confirmar';return}delete S.days[b.dataset.x];save();ponto()})}
-function resumo(){const p=per(rY,rM),o=p.o;$('#rm').textContent='Pago em '+(rM==2?'fim de fev.':'30/'+pad(rM));
+$('#dl').innerHTML=h;$$('#dl [data-j]').forEach(el=>el.onchange=()=>{const c=el.closest('.day'),k=c.dataset.k,j=+el.dataset.j,r=S.days[k]||(S.days[k]=['','','','','',0]);r[j]=j==5?(el.checked?1:0):el.value;if(r.every(v=>!v))delete S.days[k];touch(k);c.querySelector('.ch').innerHTML=info(calcDay(dt(k)))});$$('#dl .dx').forEach(b=>b.onclick=()=>{if(b.dataset.s!='1'){b.dataset.s='1';b.textContent='Toque de novo para confirmar';return}delete S.days[b.dataset.x];touch(b.dataset.x);ponto()})}
+function ajuste(){const ak=rY+'-'+pad(rM),aj=(S.cfg.adj||{})[ak]||{};$('#aj').innerHTML=`<b>Ajuste conforme o holerite</b><p class="c">Se o holerite trouxe outras horas extras, digite aqui para este pagamento. Vazio = usa o cálculo do app.</p><div class="f"><div><label>HE normais (hh:mm)</label><input type="time" id="aje" value="${aj.he||''}"></div><div><label>HE 100% (hh:mm)</label><input type="time" id="ajh" value="${aj.h100||''}"></div></div>`;
+['aje','ajh'].forEach(id=>$('#'+id).onchange=()=>{S.cfg.adj=S.cfg.adj||{};const a=S.cfg.adj[ak]=S.cfg.adj[ak]||{};a[id=='aje'?'he':'h100']=$('#'+id).value;S.ct=Date.now();save();sched();resumo()})}
+function resumo(){const p=per(rY,rM),o=p.o;ajuste();$('#rm').textContent='Pago em '+(rM==2?'fim de fev.':'30/'+pad(rM));
 const L=(a,b,s)=>`<div class="row"><span>${a}${s?`<small>${s}</small>`:''}</span><b>${b}</b></div>`,hh=k=>hm(o[k]);
-$('#rs').innerHTML=`<div class="c">Período ${pad(p.ini.getDate())}/${pad(p.ini.getMonth()+1)} a ${pad(p.fim.getDate())}/${pad(p.fim.getMonth()+1)}</div><div class="liq">${B(p.liq-p.ad)}</div><div class="c">a receber no dia 30${p.ad?' (já descontado o adiantamento de '+B(p.ad)+')':''}${p.on?'':' · sem lançamentos neste período'}</div>`+(p.on?
-L('Salário',B(p.sal),p.pr<1?'proporcional '+(p.pr*100).toFixed(1)+'%'+(p.df?' · faltas/atrasos −'+B(p.df):''):p.df?'faltas/atrasos −'+B(p.df):'')+
-L('Horas extras',B(p.vhe),`faixas ${p.h1.toFixed(1)}h · ${p.h2.toFixed(1)}h · ${p.h3.toFixed(1)}h · 100%: ${hh('h100')}`)+L('Adicional noturno',B(p.an),'noturnas '+hh('nt'))+L('DSR',B(p.dh+p.da),'domingos/feriados '+o.ds+' · dias úteis '+(o.nd-o.ds))+
-L('Total bruto',B(p.br))+L('INSS','−'+B(p.ins))+L('IRRF','−'+B(p.ir))+L('Jantares','−'+B(p.jd),o.jq+' × '+B(S.cfg.jant))+L('Líquido do período',B(p.liq))+(p.ad?L('Adiantamento (dia '+S.cfg.addia+')','−'+B(p.ad),S.cfg.adp+'% do salário, pago em '+pad(S.cfg.addia)+'/'+pad(rM)):'')+L('A receber no dia 30',B(p.liq-p.ad))+`<div class="ch"><span>⏱ trabalhadas ${hh('tot')}</span><span class="ok">+HE ${hh('he')}</span><span class="er">devidas ${hh('dev')}</span></div>`:'')}
-const CF=[['base','Salário (R$)','number'],['div','Divisor de horas','number'],['dep','Dependentes (IRRF)','number'],['tol','Tolerância diária (min)','number'],['jant','Valor do jantar (R$)','number'],['nad','Adicional noturno (0,20 = 20%)','number'],['nin','Início noturno','time'],['nfim','Fim noturno','time'],['l1','Faixa 1 até (h/período)','number'],['p1','Faixa 1 adicional','number'],['l2','Faixa 2 até (h)','number'],['p2','Faixa 2 adicional','number'],['p3','Faixa 3 adicional','number'],['p100','Domingo/feriado adicional','number'],['hfrom','Feriados a partir de','date'],['adm','Admissão (vazio = 1º dia lançado)','date'],['adp','Adiantamento (% do salário)','number'],['addia','Dia do adiantamento','number']];
+$('#rs').innerHTML=`<div class="c">Período ${pad(p.ini.getDate())}/${pad(p.ini.getMonth()+1)} a ${pad(p.fim.getDate())}/${pad(p.fim.getMonth()+1)}</div><div class="liq">${B(p.liq-p.ad)}</div><div class="c">a receber no dia 30${p.ad?' (já descontado o adiantamento de '+B(p.ad)+')':''}${p.on?'':' · sem salário neste mês'}</div>`+(p.on?
+L('Salário',B(p.sal),p.pr<1?'proporcional: '+Math.round(p.pr*30)+'/30 dias'+(p.df?' · faltas/atrasos −'+B(p.df):''):p.df?'faltas/atrasos −'+B(p.df):'')+
+L('Horas extras',B(p.vhe),`faixas ${p.h1.toFixed(1)}h · ${p.h2.toFixed(1)}h · ${p.h3.toFixed(1)}h · 100%: ${hh('h100')}`)+L('Adicional noturno',B(p.an),'noturnas '+hh('nt'))+L('DSR',B(p.dh+p.da),'domingos/feriados '+p.dsn+' · dias úteis '+p.du)+
+L('Total bruto',B(p.br))+L('INSS','−'+B(p.ins))+L('IRRF','−'+B(p.ir))+L('Jantares','−'+B(p.jd),o.jq+' × '+B(S.cfg.jant))+(p.tx?L('Taxa assistencial / outros','−'+B(p.tx)):'')+L('Líquido do período',B(p.liq))+(p.ad?L('Adiantamento (dia '+S.cfg.addia+')','−'+B(p.ad),S.cfg.adp+'% do salário, pago em '+pad(S.cfg.addia)+'/'+pad(rM)):'')+L('A receber no dia 30',B(p.liq-p.ad))+`<div class="ch"><span>⏱ trabalhadas ${hh('tot')}</span><span class="ok">+HE ${hh('he')}</span><span class="er">devidas ${hh('dev')}</span></div>`:'')}
+const CF=[['base','Salário (R$)','number'],['div','Divisor de horas','number'],['dep','Dependentes (IRRF)','number'],['tol','Tolerância diária (min)','number'],['jant','Valor do jantar (R$)','number'],['nad','Adicional noturno (0,20 = 20%)','number'],['nin','Início noturno','time'],['nfim','Fim noturno','time'],['l1','Faixa 1 até (h/período)','number'],['p1','Faixa 1 adicional','number'],['l2','Faixa 2 até (h)','number'],['p2','Faixa 2 adicional','number'],['p3','Faixa 3 adicional','number'],['p100','Domingo/feriado adicional','number'],['hfrom','Feriados a partir de','date'],['adm','Admissão (vazio = 1º dia lançado)','date'],['taxa','Taxa assistencial / outros descontos (R$ por pagamento)','number'],['adp','Adiantamento (% do salário)','number'],['addia','Dia do adiantamento','number']];
 function config(){const c=S.cfg;$('#cf').innerHTML=CF.map(([k,l,t])=>`<div><label>${l}</label><input data-c="${k}" type="${t}" step="any" value="${c[k]}"></div>`).join('')+
-[['nred','Hora noturna reduzida (52min30s)'],['dsrhe','DSR sobre horas extras'],['dsran','DSR sobre adicional noturno'],['hpast','Só feriados já passados'],['adon','Adiantamento quinzenal']].map(([k,l])=>`<div><label><input type="checkbox" data-c="${k}" ${c[k]?'checked':''} style="width:auto"> ${l}</label></div>`).join('')+
-`<div><label>1º período proporcional por</label><select data-c="metodo"><option value="h"${c.metodo=='h'?' selected':''}>Horas</option><option value="d"${c.metodo=='d'?' selected':''}>Dias</option></select></div><div class="w"><label>Outros feriados (aaaa-mm-dd, separados por vírgula)</label><input data-c="extra" value="${c.extra}"></div>`;
-$$('[data-c]').forEach(el=>el.onchange=()=>{const k=el.dataset.c;c[k]=el.type=='checkbox'?el.checked:el.type=='number'?+el.value:el.value;save();rend()});
+[['nred','Hora noturna reduzida (52min30s)'],['dsrhe','DSR sobre horas extras'],['dsran','DSR sobre adicional noturno'],['hpast','Só feriados já passados'],['adon','Adiantamento quinzenal'],['ddev','Descontar horas devidas do salário']].map(([k,l])=>`<div><label><input type="checkbox" data-c="${k}" ${c[k]?'checked':''} style="width:auto"> ${l}</label></div>`).join('')+
+`<div class="w"><label>Outros feriados (aaaa-mm-dd, separados por vírgula)</label><input data-c="extra" value="${c.extra}"></div>`;
+$$('[data-c]').forEach(el=>el.onchange=()=>{const k=el.dataset.c;c[k]=el.type=='checkbox'?el.checked:el.type=='number'?+el.value:el.value;S.ct=Date.now();save();sched();rend()});
 $('#sc').innerHTML=DW.slice(1).concat('Dom').map((n,i)=>`<div class="sh"><b>${n}</b>${[0,1,2,3].map(j=>`<input type="time" data-s="${i}" data-j="${j}" value="${c.sched[i][j]}">`).join('')}</div>`).join('');
-$$('[data-s]').forEach(el=>el.onchange=()=>{c.sched[+el.dataset.s][+el.dataset.j]=el.value;save()})}
+$$('[data-s]').forEach(el=>el.onchange=()=>{c.sched[+el.dataset.s][+el.dataset.j]=el.value;S.ct=Date.now();save();sched()});acct();hist()}
 function rend(){const v=$('.nv .on').dataset.v;$('#sub').textContent=S.cfg.base?'Registre o ponto e veja o salário estimado':'Primeiro acesso: preencha a aba Config ou importe um backup';[hoje,ponto,resumo,config][+v]()}
 function go(v){$$('.nv button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));$$('section').forEach((s,i)=>s.classList.toggle('on',i==v));rend();scrollTo(0,0)}
 $$('.nv button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $$('[data-n]').forEach(b=>b.onclick=()=>{const n=new Date(pY,pM+ +b.dataset.n,1);pY=n.getFullYear();pM=n.getMonth();ponto()});
 $$('[data-r]').forEach(b=>b.onclick=()=>{const n=new Date(rY,rM-1+ +b.dataset.r,1);rY=n.getFullYear();rM=n.getMonth()+1;resumo()});
-$('#ex').onclick=()=>{$('#bk').value=JSON.stringify(S)};$('#im').onclick=()=>{try{const x=JSON.parse($('#bk').value);if(x.cfg&&x.days){S=x;S.cfg={...DEF,...S.cfg};save();rend();$('#im').textContent='Restaurado ✓'}}catch(e){$('#im').textContent='Texto inválido'}};
-setInterval(()=>{if($('#v0').classList.contains('on'))hoje()},30000);go(0);if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+$('#ex').onclick=()=>{$('#bk').value=JSON.stringify(S)};$('#im').onclick=()=>{try{const x=JSON.parse($('#bk').value);if(x.cfg&&x.days){S=x;S.cfg={...DEF,...S.cfg};S.mt={};Object.keys(S.days).forEach(k=>S.mt[k]=Date.now());S.ct=Date.now();save();sched();rend();$('#im').textContent='Restaurado ✓'}}catch(e){$('#im').textContent='Texto inválido'}};
+setInterval(()=>{if($('#v0').classList.contains('on'))hoje()},30000);go(0);dbstat();stat(TK?'☁️':'');if(TK)sync();document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',()=>sync());if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
